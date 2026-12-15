@@ -164,14 +164,24 @@ Set-JsonProperty -Object $settings.Controls -Name 'RightStickAim' -Value 1
 
 $temporaryPath = Join-Path ([IO.Path]::GetDirectoryName($resolvedPath)) (
     ([IO.Path]::GetFileName($resolvedPath)) + '.' + [guid]::NewGuid().ToString('N') + '.tmp')
+$replacementBackupPath = "$temporaryPath.previous"
 try {
     $serialized = ($document | ConvertTo-Json -Depth 100) + [Environment]::NewLine
     [IO.File]::WriteAllText($temporaryPath, $serialized, [Text.UTF8Encoding]::new($false))
     $null = Get-Content -LiteralPath $temporaryPath -Raw | ConvertFrom-Json
-    [IO.File]::Move($temporaryPath, $resolvedPath, $true)
+    if ([IO.File]::Exists($resolvedPath)) {
+        [IO.File]::Replace($temporaryPath, $resolvedPath, $replacementBackupPath)
+        [IO.File]::Delete($replacementBackupPath)
+    }
+    else {
+        [IO.File]::Move($temporaryPath, $resolvedPath)
+    }
 } finally {
     if (Test-Path -LiteralPath $temporaryPath) {
         Remove-Item -LiteralPath $temporaryPath -Force
+    }
+    if (Test-Path -LiteralPath $replacementBackupPath) {
+        Remove-Item -LiteralPath $replacementBackupPath -Force
     }
 }
 
