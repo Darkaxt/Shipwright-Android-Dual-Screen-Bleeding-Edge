@@ -31,9 +31,12 @@ the full Pester source-contract suite passes (71/71), as do provenance and
 three-source feature-parity checks. The same suite exposed that the controller
 settings updater used a file-move overload unavailable in Windows PowerShell;
 its replacement now uses same-directory atomic replacement with cleanup, and
-the controller-layout regression tests pass. The full compilation-readiness
-ticket and managed build remain pending; direct Gradle execution is not an
-allowed fallback.
+the controller-layout regression tests pass. A first bounded native build
+preflight also found that Windows PowerShell treated expected `java -version`
+stderr as a terminating error before the Gradle gate; the process wrapper now
+captures native stderr and trusts the explicit process exit code. The regression
+test and full suite pass (72/72). The compilation-readiness ticket and managed
+build remain pending; direct Gradle execution is not an allowed fallback.
 
 This is the completion ledger for the Android dual-screen port. A checked item has a concrete implementation and host-side evidence. An unchecked item is either a confirmed gap or still lacks evidence strong enough to claim parity.
 

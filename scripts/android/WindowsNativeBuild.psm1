@@ -17,6 +17,9 @@ function Invoke-SohProcess {
 
     $originalDirectory = (Get-Location).Path
     try {
+        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+            throw "Process executable was not found: $FilePath"
+        }
         Set-Location -LiteralPath $WorkingDirectory
         if ([IO.Path]::GetFileName($FilePath) -eq 'gradlew.bat' -and $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
             $gate = Join-Path $env:LOCALAPPDATA 'Tools\llm-coordinator\bin\coordinator-client.exe'
@@ -36,8 +39,19 @@ function Invoke-SohProcess {
             if ($LASTEXITCODE -ne 0) { throw "Managed Gradle build failed: $LASTEXITCODE" }
             return [pscustomobject]@{ ExitCode = 0; Output = '' }
         }
-        $lines = @(& $FilePath @Arguments 2>&1 | ForEach-Object { [string] $_ })
-        $exitCode = $LASTEXITCODE
+        $previousErrorActionPreference = $ErrorActionPreference
+        try {
+            # Windows PowerShell promotes native stderr records to terminating
+            # NativeCommandError under Stop, even when the process exits zero.
+            # Process exit status is checked below, so capture stderr without
+            # letting the shell misclassify it as a PowerShell failure.
+            $ErrorActionPreference = 'Continue'
+            $lines = @(& $FilePath @Arguments 2>&1 | ForEach-Object { [string] $_ })
+            $exitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = $previousErrorActionPreference
+        }
     }
     finally {
         Set-Location -LiteralPath $originalDirectory

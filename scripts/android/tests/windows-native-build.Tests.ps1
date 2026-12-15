@@ -68,6 +68,17 @@ Describe 'Windows-native Shipwright Android build contract' {
         (Test-Path -LiteralPath $entryPointPath -PathType Leaf) | Should Be $true
     }
 
+    It 'captures expected native stderr without treating exit code zero as a failure' {
+        $module = Get-Module | Where-Object Path -eq $modulePath | Select-Object -First 1
+        $result = & $module {
+            param($executable, $directory)
+            Invoke-SohProcess -FilePath $executable -Arguments @('/c', 'echo expected-stderr 1>&2') `
+                -WorkingDirectory $directory -Quiet
+        } $env:ComSpec $TestDrive
+        $result.ExitCode | Should Be 0
+        $result.Output | Should Match 'expected-stderr'
+    }
+
     It 'uses a content manifest independent of ZIP order and timestamps' {
         if (-not (Get-Command Get-SohArchiveManifestHash -ErrorAction SilentlyContinue)) {
             throw 'Get-SohArchiveManifestHash is not implemented.'
