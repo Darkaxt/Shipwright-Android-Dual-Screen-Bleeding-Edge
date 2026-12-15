@@ -19,16 +19,20 @@ function Invoke-SohProcess {
     try {
         Set-Location -LiteralPath $WorkingDirectory
         if ([IO.Path]::GetFileName($FilePath) -eq 'gradlew.bat' -and $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
-            $gate = Join-Path $env:USERPROFILE '.agents\skills\gradle-build-gate\scripts\invoke_gradle_build_gate.py'
+            $gate = Join-Path $env:LOCALAPPDATA 'Tools\llm-coordinator\bin\coordinator-client.exe'
             if (-not (Test-Path -LiteralPath $gate -PathType Leaf)) {
-                throw 'Installed Gradle build gate is unavailable; refusing direct Gradle execution.'
+                throw 'Installed native Gradle Coordinator is unavailable; refusing direct Gradle execution.'
             }
-            $gateArguments = @($gate, 'run', '--project', $WorkingDirectory,
-                '--owner-task', 'Shipwright release tests and arm64 build')
+            if (-not $script:BuildTicket -or -not $script:BuildAttempt) {
+                throw 'A compilation-readiness build ticket and attempt are required for local Gradle execution.'
+            }
+            $gateArguments = @('gradle', 'run', '--project', $WorkingDirectory,
+                '--build-ticket', $script:BuildTicket, '--build-attempt', [string]$script:BuildAttempt,
+                '--owner-task', 'Shipwright Android release tests and arm64 build')
             if ($script:BuildThreadName) { $gateArguments += @('--thread-name', $script:BuildThreadName) }
             $gateArguments += '--'
             $gateArguments += @($Arguments | Where-Object { $_ -ne '--no-daemon' })
-            & python @gateArguments | ForEach-Object { Write-Host $_ }
+            & $gate @gateArguments | ForEach-Object { Write-Host $_ }
             if ($LASTEXITCODE -ne 0) { throw "Managed Gradle build failed: $LASTEXITCODE" }
             return [pscustomobject]@{ ExitCode = 0; Output = '' }
         }
@@ -265,6 +269,8 @@ function Invoke-SohWindowsAndroidBuild {
         [string] $ReferenceSohO2r,
         [switch] $UseCurrentCheckout,
         [string] $ThreadName,
+        [string] $BuildTicket,
+        [int] $BuildAttempt,
         [switch] $DeferWorkingDirectoryCleanup,
         [switch] $KeepWorkingDirectoryOnFailure
     )
@@ -287,6 +293,8 @@ function Invoke-SohWindowsAndroidBuild {
 
     $succeeded = $false
     $script:BuildThreadName = $ThreadName
+    $script:BuildTicket = $BuildTicket
+    $script:BuildAttempt = $BuildAttempt
     $oldVcpkgRoot = $env:VCPKG_ROOT
     $oldVcpkgCache = $env:VCPKG_DEFAULT_BINARY_CACHE
     $oldGradleHome = $env:GRADLE_USER_HOME

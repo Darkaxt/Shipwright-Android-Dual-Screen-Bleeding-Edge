@@ -8,6 +8,8 @@ param(
     [string] $ReferenceSohO2r,
     [switch] $UseCurrentCheckout,
     [string] $ThreadName,
+    [string] $BuildTicket,
+    [int] $BuildAttempt,
     [switch] $DeferWorkingDirectoryCleanup,
     [switch] $KeepWorkingDirectoryOnFailure
 )

@@ -47,10 +47,13 @@ function New-ArchiveFixture {
 }
 
 Describe 'Windows-native Shipwright Android build contract' {
-    It 'uses the exact stable Torch asset packer and managed desktop Gradle gate' {
+    It 'uses the exact stable Torch asset packer and managed native Gradle Coordinator' {
         $module = Get-Content -LiteralPath $modulePath -Raw
         $cmake = Get-Content -LiteralPath $cmakePath -Raw
-        $module | Should Match 'invoke_gradle_build_gate\.py'
+        $module | Should Match 'coordinator-client\.exe'
+        $module | Should Match "(?s)'--build-ticket'.{0,80}BuildTicket"
+        $module | Should Match "(?s)'--build-attempt'.{0,80}BuildAttempt"
+        $module | Should Match 'compilation-readiness build ticket and attempt are required'
         $module | Should Match 'DeferWorkingDirectoryCleanup'
         $module | Should Match 'SOH_TOOLS_ONLY=ON'
         $module | Should Match '\$generatedO2r = Join-Path \$hostBuild'
@@ -129,6 +132,9 @@ Describe 'Windows-native Shipwright Android build contract' {
         $combined | Should Match ':app:testReleaseUnitTest'
         $combined | Should Match ':app:assembleRelease'
         $combined | Should Not Match '(?i)docker\s+(run|build|pull)'
+        $script | Should Match '\[string\]\s*\$BuildTicket'
+        $script | Should Match '\[int\]\s*\$BuildAttempt'
+        $script | Should Match '\$PSBoundParameters'
     }
 
     It 'bounds native compilation independently of Gradle worker limits' {

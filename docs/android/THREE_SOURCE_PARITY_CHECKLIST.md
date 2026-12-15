@@ -23,6 +23,14 @@ limits. The upstream libultraship gitlink is unchanged. The version manifest
 resolves to `9.3.2.1` / `903002001`, greater than `9.3.1.1` / `903001001`.
 No compilation or compiled test has been run for this source update yet.
 
+During host-verification preflight, the Windows build module's Gradle route was
+found to call a removed standalone helper. That made the existing authorized
+Windows release workflow unavailable. The route now uses the installed native
+Coordinator and requires the original compilation-readiness ticket/attempt;
+the focused Windows-native build contract test passes. The full compilation
+readiness ticket and managed build remain pending; direct Gradle execution is
+not an allowed fallback.
+
 This is the completion ledger for the Android dual-screen port. A checked item has a concrete implementation and host-side evidence. An unchecked item is either a confirmed gap or still lacks evidence strong enough to claim parity.
 
 Source pins:
