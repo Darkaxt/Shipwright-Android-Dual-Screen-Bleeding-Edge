@@ -4,7 +4,7 @@ This fork composes three source contracts rather than treating any one Android t
 
 | Source | Pinned source | Preserved contract | Current evidence |
 |---|---|---|---|
-| HarbourMasters/Shipwright | `9.3.1` at `f0599f96f8d442f26d0fa1c5cedafddacd56633f` | Complete stable game, randomizer, renderer, Torch extraction, assets, and desktop behavior | Exact stable commit is an ancestor of this branch. The carried source diff is audited separately from the official gameplay tree; official extraction failure/retry behavior is retained with Android worker-thread picker scheduling. |
+| HarbourMasters/Shipwright | `9.3.2` at `682e2695c1e6d52cec35a6ff558f5361957fdaec` | Complete stable game, randomizer, renderer, Torch extraction, assets, and desktop behavior | Exact stable commit is an ancestor of this branch. The carried source diff is audited separately from the official gameplay tree; official extraction failure/retry behavior is retained with Android worker-thread picker scheduling. |
 | Waterdish/Shipwright-Android | `main` at `c9d8f4a1219d4db0b577a050634679f72f7b3595` | Android 7+ application, setup and migration, shared `SOH` storage, mods, system ROM picker, touch controller, free-look/aiming, rumble, controller Back handling, controller database, keep-awake behavior, multi-ABI debug build, and arm64 release build | `verify-feature-parity.ps1`, Android unit tests, the Windows-native build contract, and Android CI check the adapted platform implementation. Raw `.z64`, `.zip`, and `.7z` import retains supported-hash validation. Official Torch YML metadata replaces ZAPD XML; version-aware refresh touches only APK-owned metadata and `soh.o2r`, not user ROMs or saves. The obsolete reference container is deliberately not retained. |
 | chilhaps/Shipwright-Android-Dual-Screen | `main` at `33185ad59e011959aa6a6fbcf4a854f123b7e4a3` | Presentation-display discovery, secondary native surface, shared-context HUD renderer, 4:3 HUD presentation, gameplay HUD routing, menu toggle, and primary targeting/enemy-health rendering | Java lifecycle tests, native/routing contract tests, and `verify-feature-parity.ps1` cover the port against the maintained renderer API. |
 
@@ -33,7 +33,7 @@ Run:
 ```powershell
 .\scripts\android\verify-feature-parity.ps1 `
   -Repository . `
-  -StableRef 9.3.1 `
+  -StableRef 9.3.2 `
   -WaterdishRef waterdish-reference/main `
   -DualScreenRef dual-screen-reference/main
 ```

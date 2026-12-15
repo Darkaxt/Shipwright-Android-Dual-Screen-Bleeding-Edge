@@ -1,12 +1,12 @@
 # Android Dual-Screen Source Provenance
 
-Stable base revalidated on 2026-10-25. Official stable source is the newest non-draft, non-prerelease HarbourMasters release, including the official Torch asset pipeline and strict floating-point behavior.
+Stable base revalidated on 2026-12-15. Official stable source is the newest non-draft, non-prerelease HarbourMasters release, including the official Torch asset pipeline and strict floating-point behavior.
 
 ## Source refs
 
 | Repository | Ref | Commit |
 |---|---|---|
-| HarbourMasters/Shipwright | `9.3.1` | f0599f96f8d442f26d0fa1c5cedafddacd56633f |
+| HarbourMasters/Shipwright | `9.3.2` | 682e2695c1e6d52cec35a6ff558f5361957fdaec |
 | please-be-nice/Shipwright-android | `android-reference/android-port-923` | f8dc697418096324ead7420dafbceabfcc3bf8bc |
 | chilhaps/Shipwright-Android-Dual-Screen | `dual-screen-reference/main` | 33185ad59e011959aa6a6fbcf4a854f123b7e4a3 |
 | Waterdish/Shipwright-Android | `waterdish-reference/main` | c9d8f4a1219d4db0b577a050634679f72f7b3595 |
@@ -16,9 +16,9 @@ Stable base revalidated on 2026-10-25. Official stable source is the newest non-
 
 ## Source policy
 
-- Official game behavior comes from Shipwright 9.3.1. The historical classification below records the original 9.2.3 Android audit, not the current gameplay base.
+- Official game behavior comes from Shipwright 9.3.2. The historical classification below records the original 9.2.3 Android audit, not the current gameplay base.
 - Current official libultraship gitlink: `da6daf1a50a5e46d6641408d52227e31e85e46df`; Torch: `2ab12fe9660aec04e02ee89fe81baed304a1a1d6`. The versioned `patches/libultraship-android.patch` carries only the audited Android input/gyro/rumble/UI compatibility behavior onto the exact official library.
-- The 9.3.1 update rebases the final audited platform/dual-screen delta from 9.3.0 onto the exact new stable base, retaining the previous published ancestry separately. The two conflicts preserve the current CMake version with Android build budgets, and combine official extraction failure/retry state with Android's worker-thread picker. Official extraction error reporting, MQ debug ROM normalization, gameplay/randomizer fixes and library updates remain intact. No desktop extraction behavior is replaced by the Android branch.
+- The 9.3.1 update rebased the final audited platform/dual-screen delta from 9.3.0 onto stable 9.3.1. The 9.3.2 update integrates the exact official stable commit into the existing published branch without rewriting history. Its sole conflict was `CMakeLists.txt`; resolution uses official project version 9.3.2 while preserving the Android native job pools, libultraship compatibility patch, tools-only asset build, and scoped Windows compiler limits. Official changes across 46 files remain present, including Torch asset generation, extraction failure/retry, game/randomizer fixes, and packaging changes. The official `libultraship` gitlink is unchanged at `da6daf1a50a5e46d6641408d52227e31e85e46df`.
 - Windows builds select the component-qualified Visual Studio installation once and pass that same instance to CMake and vcpkg, including its developer-tools environment discovery path. This avoids vcpkg selecting an installed Build Tools instance without the C++ workload. Environment changes are scoped/restored and vcpkg compilation is limited to two jobs.
 - ZAPDTR and OTRExporter are retired from the build. Android ROM import retains archive/hash validation and uses official Torch extraction with bundled YML metadata. APK-owned metadata and `soh.o2r` refresh on version changes; user ROM archives, `oot.o2r`, mods and saves are not overwritten by that refresh.
 - The old language-overlay exclusion is no longer carried: language support is now part of the official 9.3.0 source. The old Android fast-math/near-zero collision workaround is superseded by official strict floating-point behavior.
@@ -31,7 +31,7 @@ Stable base revalidated on 2026-10-25. Official stable source is the newest non-
 - ROMs, generated OTRs, saves, and user content are excluded from the repository and APK.
 ## Non-asset tree-difference classification
 
-The inventory compares official `9.2.3` to `android-reference/android-port-923` while excluding extractor and `soh/assets` payload trees. `Required-android` entries are platform/build dependencies. `Accepted-android-feature` entries are narrowly reviewed mobile input or stability behavior. `Excluded-divergence` entries remain on the official 9.2.3 implementation. No upstream workflow, README, randomizer, network/gameplay divergence, or reference-local SDK configuration is imported.
+The inventory compares official `9.2.3` to `android-reference/android-port-923` while excluding extractor and `soh/assets` payload trees. It is a historical classification of the original Android port, not a claim that every path is unchanged from current stable. `Required-android` entries are platform/build dependencies. `Accepted-android-feature` entries are narrowly reviewed mobile input or stability behavior. Current official game behavior is based on the 9.3.2 source ref above. No upstream workflow or reference-local SDK configuration is imported.
 
 | Path | Status | Classification |
 |---|---:|---|

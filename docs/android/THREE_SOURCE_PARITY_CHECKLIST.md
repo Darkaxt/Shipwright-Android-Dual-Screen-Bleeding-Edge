@@ -1,20 +1,43 @@
 # Three-source parity checklist
 
+## Stable 9.3.2 synchronization ledger (2026-12-15)
+
+This scheduled sync is already authorized. The current stage is the only ACTIVE
+stage; stage changes are recorded here as source and release evidence arrives.
+
+| Stage | Status | Acceptance |
+|---|---|---|
+| Integrate exact official stable source | COMPLETE | Merged official `9.3.2` (`682e2695c1e6d52cec35a6ff558f5361957fdaec`) into the existing published branch without rewriting its ancestry; audited every upstream-changed path and preserved the Android and dual-screen behavior. Updated provenance, parity references, and numeric release identity `9.3.2.1`. |
+| Integrated host verification | ACTIVE | Source contracts, three-source parity, host/native asset checks, Android unit tests, arm64 release build, APK package/version/ABI/payload/alignment checks, persistent signing-worker Normalize and Verify. Do not use ADB or install to a device. |
+| Public delivery | NOT STARTED | Commit only after verification, fast-forward the existing public `main`, publish normal release `9.3.2.1` with one APK and SHA-256 sidecar, then authenticated round-trip and ObtainX release discovery. |
+
+Current source-stage reconciliation: upstream tag and exact commit are
+revalidated; the existing public `main` was at local published tip
+`950020b0360b5d6e0a8a9fe1e3f1e7f7cd9dd04c`. All 46 official changed files are
+present; the 40 paths without a maintained Android delta match `9.3.2`
+byte-for-byte. The six overlapping paths were reviewed as scoped Android or
+dual-screen changes. The only merge conflict was `CMakeLists.txt`; the result
+uses upstream project version 9.3.2 and preserves Android job pools, the
+libultraship compatibility patch, tools-only asset build, and Windows compiler
+limits. The upstream libultraship gitlink is unchanged. The version manifest
+resolves to `9.3.2.1` / `903002001`, greater than `9.3.1.1` / `903001001`.
+No compilation or compiled test has been run for this source update yet.
+
 This is the completion ledger for the Android dual-screen port. A checked item has a concrete implementation and host-side evidence. An unchecked item is either a confirmed gap or still lacks evidence strong enough to claim parity.
 
 Source pins:
 
-- HarbourMasters/Shipwright `9.2.3`: `cb71e22a79bc5d1f688fa881795bbd93094895fc`
+- HarbourMasters/Shipwright `9.3.2`: `682e2695c1e6d52cec35a6ff558f5361957fdaec`
 - Waterdish/Shipwright-Android `main`: `c9d8f4a1219d4db0b577a050634679f72f7b3595`
 - chilhaps/Shipwright-Android-Dual-Screen `main`: `33185ad59e011959aa6a6fbcf4a854f123b7e4a3`
 
-## Level 1: HarbourMasters/Shipwright 9.2.3
+## Level 1: HarbourMasters/Shipwright 9.3.2
 
 - [x] The exact official stable commit is an ancestor of the maintained branch.
-- [x] Official 9.2.3 gameplay, randomizer, renderer, assets, menus, network features, and desktop behavior remain the base rather than the older Android forks' 9.0.2 snapshot.
-- [x] Every non-Android divergence imported from the modern Android reference is classified; `excluded-divergence` paths are byte-equivalent to official 9.2.3.
+- [x] Official 9.3.2 gameplay, randomizer, renderer, assets, menus, network features, and desktop behavior remain the base rather than the older Android forks' 9.0.2 snapshot.
+- [x] Every non-Android divergence imported from the modern Android reference is classified; `excluded-divergence` paths are byte-equivalent to official 9.3.2.
 - [x] Android-compatible OTRExporter, ZAPDTR, and libultraship commits are pinned and recorded without replacing the official game tree with development/nightly Shipwright code.
-- [x] The generated `soh.o2r` belongs to the official 9.2.3 source graph and the APK contains no ROM, OTR, save, state, or quest payload.
+- [ ] The generated `soh.o2r` belongs to the official 9.3.2 source graph and the APK contains no ROM, OTR, save, state, or quest payload.
 
 Evidence: `verify-overlay.ps1`, `verify-provenance.ps1`, `PROVENANCE.md`, and the stable-ancestor gate in `verify-feature-parity.ps1`.
 
@@ -45,7 +68,7 @@ Evidence: `verify-overlay.ps1`, `verify-provenance.ps1`, `PROVENANCE.md`, and th
 - [x] Controller/device rumble with handset fallback and bounded vibration duration.
 - [x] Keep-screen-awake behavior.
 - [x] Android GUI scaling and controller-mapping window usability are retained through the modern libultraship Android scaling path.
-- [x] Waterdish Android collision-rounding/pushblock behavior is retained where still required on the 9.2.3 base.
+- [x] Waterdish Android collision-rounding/pushblock behavior is retained where still required on the 9.3.2 base.
 - [x] Waterdish's Android near-plane/depth workaround is retained in the current Prism GLES vertex shader, with CPU near clipping still disabled.
 - [x] `gamecontrollerdb.txt` is packaged.
 
@@ -87,13 +110,13 @@ Evidence: Java lifecycle tests, native routing tests, controller-overlay routing
 ## APK release identity
 
 - [x] `Android/version.properties` is the single version source.
-- [x] Numeric updater-safe `versionName=9.2.3.5`.
-- [x] Monotonic `versionCode=902003005`, greater than all prior `.1` through `.4` APK codes.
-- [x] Numeric release tag `9.2.3.5` matches `versionName` and the APK filename; descriptive wording is confined to the release title.
+- [x] Numeric updater-safe `versionName=9.3.2.1`.
+- [x] Monotonic `versionCode=903002001`, greater than all prior released APK codes.
+- [ ] Numeric release tag `9.3.2.1` matches `versionName` and the APK filename; descriptive wording is confined to the release title.
 - [x] Gradle output naming, manifest metadata, APK verifier expectations, and release tag derive from the same manifest.
-- [x] Rebuild after all host-side parity gaps close and verify the final signed APK against package, version, ABI, alignment, signer, and forbidden-payload gates.
-- [x] Publish exactly the verified signed `.5` artifact and checksum.
-- [x] Verify the published GitHub release metadata and downloadable APK expose the `.5` version identity to updater clients.
+- [ ] Rebuild after all host-side parity gaps close and verify the final signed APK against package, version, ABI, alignment, signer, and forbidden-payload gates.
+- [ ] Publish exactly the verified signed `9.3.2.1` artifact and checksum.
+- [ ] Verify the published GitHub release metadata and downloadable APK expose the `9.3.2.1` version identity to updater clients.
 
 ## Completion rule
 

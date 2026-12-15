@@ -74,7 +74,7 @@ Describe 'Shipwright Android APK release contract' {
         $script:aapt2 = Join-Path $TestDrive 'aapt2.cmd'
         $script:zipalign = Join-Path $TestDrive 'zipalign.cmd'
         $script:apksigner = Join-Path $TestDrive 'apksigner.cmd'
-        "@echo package: name='com.dishii.soh' versionCode='902003005' versionName='9.2.3.5'`r`n@echo native-code: 'arm64-v8a'" |
+        "@echo package: name='com.dishii.soh' versionCode='903002001' versionName='9.3.2.1'`r`n@echo native-code: 'arm64-v8a'" |
             Set-Content -LiteralPath $aapt2 -Encoding Ascii
         '@exit /b 0' | Set-Content -LiteralPath $zipalign -Encoding Ascii
         "@echo Verifies`r`n@echo Signer #1 certificate SHA-256 digest: $expectedSigner" |
@@ -83,7 +83,7 @@ Describe 'Shipwright Android APK release contract' {
 
     It 'accepts the exact package, version, ABI, alignment, signer and payload contract' {
         Test-Throws {
-            & $verifierPath -Apk $apk -ExpectedVersion '9.2.3.5' -ExpectedVersionCode 902003005 `
+            & $verifierPath -Apk $apk -ExpectedVersion '9.3.2.1' -ExpectedVersionCode 903002001 `
                 -ExpectedSignerSha256 $expectedSigner -Aapt2 $aapt2 -Zipalign $zipalign -Apksigner $apksigner
         } | Should Be $false
     }
@@ -91,7 +91,7 @@ Describe 'Shipwright Android APK release contract' {
     It 'rejects a signer mismatch with expected and actual evidence' {
         $message = $null
         try {
-            & $verifierPath -Apk $apk -ExpectedVersion '9.2.3.5' -ExpectedVersionCode 902003005 `
+            & $verifierPath -Apk $apk -ExpectedVersion '9.3.2.1' -ExpectedVersionCode 903002001 `
                 -ExpectedSignerSha256 ('0' * 64) -Aapt2 $aapt2 -Zipalign $zipalign -Apksigner $apksigner
         }
         catch { $message = $_.Exception.Message }
@@ -103,7 +103,7 @@ Describe 'Shipwright Android APK release contract' {
         New-TestApk -Path $apk -NativeAlignment 4096
         $message=$null
         try {
-            & $verifierPath -Apk $apk -ExpectedVersion '9.2.3.5' -ExpectedVersionCode 902003005 `
+            & $verifierPath -Apk $apk -ExpectedVersion '9.3.2.1' -ExpectedVersionCode 903002001 `
                 -ExpectedSignerSha256 $expectedSigner -Aapt2 $aapt2 -Zipalign $zipalign -Apksigner $apksigner
         } catch {$message=$_.Exception.Message}
         $message | Should Match 'ELF LOAD alignment'
@@ -113,7 +113,7 @@ Describe 'Shipwright Android APK release contract' {
         New-TestApk -Path $apk -Entries @('lib/arm64-v8a/libsoh.so', 'assets/soh.o2r')
         $message=$null
         try {
-            & $verifierPath -Apk $apk -ExpectedVersion '9.2.3.5' -ExpectedVersionCode 902003005 `
+            & $verifierPath -Apk $apk -ExpectedVersion '9.3.2.1' -ExpectedVersionCode 903002001 `
                 -ExpectedSignerSha256 $expectedSigner -Aapt2 $aapt2 -Zipalign $zipalign -Apksigner $apksigner
         } catch {$message=$_.Exception.Message}
         $message | Should Match 'Missing runtime library: libSDL2.so'
@@ -123,7 +123,7 @@ Describe 'Shipwright Android APK release contract' {
         Remove-Item -LiteralPath $apk -Force
         New-TestApk -Path $apk -Entries @('lib/arm64-v8a/libmain.so', 'assets/soh.o2r', 'assets/game.z64')
         Test-Throws {
-            & $verifierPath -Apk $apk -ExpectedVersion '9.2.3.5' -ExpectedVersionCode 902003005 `
+            & $verifierPath -Apk $apk -ExpectedVersion '9.3.2.1' -ExpectedVersionCode 903002001 `
                 -ExpectedSignerSha256 $expectedSigner -Aapt2 $aapt2 -Zipalign $zipalign -Apksigner $apksigner
         } | Should Be $true
     }

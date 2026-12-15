@@ -8,11 +8,11 @@ Describe 'Shipwright Android release version contract' {
     It 'uses one parser-safe monotonic version manifest' {
         $version = & $resolverPath -Properties $versionPath
 
-        $version.UpstreamVersion | Should Be '9.3.1'
+        $version.UpstreamVersion | Should Be '9.3.2'
         $version.PortRevision | Should Be 1
-        $version.VersionName | Should Be '9.3.1.1'
-        $version.VersionCode | Should Be 903001001
-        $version.ReleaseTag | Should Be '9.3.1.1'
+        $version.VersionName | Should Be '9.3.2.1'
+        $version.VersionCode | Should Be 903002001
+        $version.ReleaseTag | Should Be '9.3.2.1'
     }
 
     It 'makes the Gradle build consume the shared version manifest' {
