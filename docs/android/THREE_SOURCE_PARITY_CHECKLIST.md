@@ -8,7 +8,7 @@ stage; stage changes are recorded here as source and release evidence arrives.
 | Stage | Status | Acceptance |
 |---|---|---|
 | Integrate exact official stable source | COMPLETE | Merged official `9.3.2` (`682e2695c1e6d52cec35a6ff558f5361957fdaec`) into the existing published branch without rewriting its ancestry; audited every upstream-changed path and preserved the Android and dual-screen behavior. Updated provenance, parity references, and numeric release identity `9.3.2.1`. |
-| Integrated host verification | ACTIVE | Source contracts, three-source parity, host/native asset checks, Android unit tests, arm64 release build, APK package/version/ABI/payload/alignment checks, persistent signing-worker Normalize and Verify. Do not use ADB or install to a device. |
+| Integrated host verification | COMPLETE | Pester source-contract suite 73/73; Gradle `testReleaseUnitTest` 25/25; `assembleRelease` succeeded; generated 9.3.2 `soh.o2r` validated and included; signed APK passed worker Normalize/Verify and independent package/version/ABI/payload/ZIP+ELF alignment checks. Physical-display runtime remains unverified because this sync forbids device access. |
 | Public delivery | NOT STARTED | Commit only after verification, fast-forward the existing public `main`, publish normal release `9.3.2.1` with one APK and SHA-256 sidecar, then authenticated round-trip and ObtainX release discovery. |
 
 Current source-stage reconciliation: upstream tag and exact commit are
@@ -21,7 +21,23 @@ uses upstream project version 9.3.2 and preserves Android job pools, the
 libultraship compatibility patch, tools-only asset build, and Windows compiler
 limits. The upstream libultraship gitlink is unchanged. The version manifest
 resolves to `9.3.2.1` / `903002001`, greater than `9.3.1.1` / `903001001`.
-No compilation or compiled test has been run for this source update yet.
+Host verification completed: the source-contract suite passed 73/73; Gradle
+`testReleaseUnitTest` passed 25/25 and `assembleRelease` produced the expected
+arm64-v8a APK. Native preparation generated `soh.o2r` from the exact 9.3.2
+source graph (SHA-256
+`a534ce9f3dade1314baea9959c6471e18c8ed3ef45b48bd56ebc19fe0eec6f5d`); the
+asset validator passed and that archive is included in the APK. The Pipeline
+ticket for native preparation was stopped after the script returned `Prepared`
+and exit code 0 but left a Visual Studio `vctip.exe` telemetry child in the
+process job; its final workflow result was 130 with process-tree exit verified.
+This lifecycle anomaly is recorded rather than represented as a clean Pipeline
+success. The Gradle ticket completed normally (exit 0; tree exit verified).
+The persistent signing worker Normalize and Verify passed with the pinned
+certificate. The independent APK verifier passed package, numeric version,
+arm64-only ABI, 16 KiB ZIP alignment, all ELF LOAD segments 16 KiB aligned,
+forbidden-payload, and SHA-256 checks. APK SHA-256 is
+`d4ad77f015e9efb406683bea86d8b133fee8ffccae4ad95bf4876c27c66386d3`.
+No device was accessed or used for validation.
 
 During host-verification preflight, the Windows build module's Gradle route was
 found to call a removed standalone helper. That made the existing authorized
@@ -35,8 +51,26 @@ the controller-layout regression tests pass. A first bounded native build
 preflight also found that Windows PowerShell treated expected `java -version`
 stderr as a terminating error before the Gradle gate; the process wrapper now
 captures native stderr and trusts the explicit process exit code. The regression
-test and full suite pass (72/72). The compilation-readiness ticket and managed
-build remain pending; direct Gradle execution is not an allowed fallback.
+test and full suite pass (72/72). The first managed native-preparation attempt
+successfully built and validated the 9.3.2 `soh.o2r`, but the monolithic builder
+then tried to create a nested Gradle Coordinator request from inside a
+Pipeline-gated child. Coordinator rejected it before Gradle dispatch because
+the child had no calling-chat identity; the root chat's `gradle owner` binding
+is valid. No Gradle task ran. The Pipeline ticket remained open only because
+its CMake/MSBuild reusable node outlived the failed child; after confirming no
+build process remained, that exact ticket was stopped and its process-tree exit
+was verified. The readiness receipt was closed without claiming a build
+result. The builder now has a native-preparation-only mode so the actual Gradle
+tasks can be launched directly by this chat through the Coordinator Gradle
+gate. The first no-Gradle execution proved that CMake's configure/compiler-probe
+step also starts an MSBuild node before the build-tool argument applies; its
+exact Pipeline ticket was stopped after the script emitted a valid prepared
+result and only the reusable MSBuild child remained, with process-tree exit
+verified. The builder now scopes MSBuild no-reuse across CMake configuration
+and explicitly disables node reuse for the target build. The focused
+Windows-builder contract tests pass (12/12). A fresh native-preparation run is
+required to verify normal ticket exit, followed by Gradle tests/build and APK
+checks before this stage can close.
 
 This is the completion ledger for the Android dual-screen port. A checked item has a concrete implementation and host-side evidence. An unchecked item is either a confirmed gap or still lacks evidence strong enough to claim parity.
 

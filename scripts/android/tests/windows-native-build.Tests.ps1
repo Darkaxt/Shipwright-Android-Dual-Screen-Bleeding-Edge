@@ -159,6 +159,16 @@ Describe 'Windows-native Shipwright Android build contract' {
         $cmake | Should Match 'CMAKE_JOB_POOL_LINK\s+soh_android_link'
     }
 
+    It 'supports native preparation without nesting the chat-owned Gradle gate' {
+        $script = Get-Content -LiteralPath $entryPointPath -Raw
+        $module = Get-Content -LiteralPath $modulePath -Raw
+        $script | Should Match '\[switch\]\s*\$PrepareNativeOnly'
+        $module | Should Match '\[switch\]\s*\$PrepareNativeOnly'
+        $module | Should Match '(?s)if \(\$PrepareNativeOnly\).*?Status = ''Prepared''.*?AndroidProjectRoot'
+        $module | Should Match "MSBUILDDISABLENODEREUSE = '1'"
+        $module | Should Match "'--', '/nodeReuse:false'"
+    }
+
     It 'does not retain an active Docker implementation beside the Windows builder' {
         (Test-Path -LiteralPath (Join-Path $repositoryRoot 'Dockerfile')) | Should Be $false
         (Test-Path -LiteralPath (Join-Path $repositoryRoot 'docker')) | Should Be $false

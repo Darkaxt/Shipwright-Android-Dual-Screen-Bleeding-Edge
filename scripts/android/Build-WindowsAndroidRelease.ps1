@@ -10,6 +10,7 @@ param(
     [string] $ThreadName,
     [string] $BuildTicket,
     [int] $BuildAttempt,
+    [switch] $PrepareNativeOnly,
     [switch] $DeferWorkingDirectoryCleanup,
     [switch] $KeepWorkingDirectoryOnFailure
 )

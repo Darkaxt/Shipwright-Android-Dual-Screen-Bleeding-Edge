@@ -285,6 +285,7 @@ function Invoke-SohWindowsAndroidBuild {
         [string] $ThreadName,
         [string] $BuildTicket,
         [int] $BuildAttempt,
+        [switch] $PrepareNativeOnly,
         [switch] $DeferWorkingDirectoryCleanup,
         [switch] $KeepWorkingDirectoryOnFailure
     )
@@ -316,10 +317,14 @@ function Invoke-SohWindowsAndroidBuild {
     $oldVcpkgVisualStudioPath = $env:VCPKG_VISUAL_STUDIO_PATH
     $oldVs170CommonTools = $env:vs170comntools
     $oldVcpkgMaxConcurrency = $env:VCPKG_MAX_CONCURRENCY
+    $oldMsbuildDisableNodeReuse = $env:MSBUILDDISABLENODEREUSE
     try {
         # CMake's build parallelism is independent of Gradle's worker limit.
         # Keep both direct host builds and AGP's nested Ninja build bounded.
         $env:CMAKE_BUILD_PARALLEL_LEVEL = '2'
+        # CMake's Visual Studio compiler-detection projects run during
+        # configure, before the later /nodeReuse:false build argument applies.
+        $env:MSBUILDDISABLENODEREUSE = '1'
         $git = (Get-Command git -ErrorAction Stop).Source
         $python = (Get-Command python -ErrorAction Stop).Source
         $java = (Get-Command java -ErrorAction Stop).Source
@@ -371,7 +376,8 @@ function Invoke-SohWindowsAndroidBuild {
             '-DCMAKE_BUILD_TYPE:STRING=Release', '-DSOH_TOOLS_ONLY=ON'
         ) -WorkingDirectory $working
         $null = Invoke-SohProcess -FilePath $cmake -Arguments @(
-            '--build', $hostBuild, '--config', 'Release', '--target', 'GenerateSohOtr', '--parallel', '2'
+            '--build', $hostBuild, '--config', 'Release', '--target', 'GenerateSohOtr', '--parallel', '2',
+            '--', '/nodeReuse:false'
         ) -WorkingDirectory $working
 
         $generatedO2r = Join-Path $hostBuild 'soh\soh.o2r'
@@ -391,6 +397,19 @@ function Invoke-SohWindowsAndroidBuild {
         [IO.File]::WriteAllText($localProperties, "sdk.dir=$sdkProperty`nndk.dir=$ndkProperty`n", [Text.UTF8Encoding]::new($false))
         $env:GRADLE_USER_HOME = Join-Path $working 'gradle-home'
         $gradle = Join-Path $source 'Android\gradlew.bat'
+        if ($PrepareNativeOnly) {
+            $succeeded = $true
+            return [pscustomobject]@{
+                Status = 'Prepared'
+                SourceRoot = $source
+                AndroidProjectRoot = (Join-Path $source 'Android')
+                GradleUserHome = $env:GRADLE_USER_HOME
+                SohO2rPath = $generatedO2r
+                SohO2rSha256 = (Get-FileHash -LiteralPath $generatedO2r -Algorithm SHA256).Hash.ToLowerInvariant()
+                SohO2rManifestSha256 = $manifestHash
+                VcpkgCommit = $script:VcpkgCommit
+            }
+        }
         $null = Invoke-SohProcess -FilePath $gradle -Arguments @(
             '--no-daemon', ':app:testReleaseUnitTest', ':app:assembleRelease'
         ) -WorkingDirectory (Join-Path $source 'Android')
@@ -430,6 +449,7 @@ function Invoke-SohWindowsAndroidBuild {
         $env:VCPKG_VISUAL_STUDIO_PATH = $oldVcpkgVisualStudioPath
         $env:vs170comntools = $oldVs170CommonTools
         $env:VCPKG_MAX_CONCURRENCY = $oldVcpkgMaxConcurrency
+        $env:MSBUILDDISABLENODEREUSE = $oldMsbuildDisableNodeReuse
         if ($DeferWorkingDirectoryCleanup) {
             Write-Host "Working directory retained for the caller's exact transactional cleanup: $working"
         }
