@@ -2,14 +2,14 @@
 
 ## Stable 9.3.2 synchronization ledger (2026-12-15)
 
-This scheduled sync is already authorized. The current stage is the only ACTIVE
-stage; stage changes are recorded here as source and release evidence arrives.
+This scheduled sync completed host-side verification and publication. Device
+runtime validation was not performed because this sync prohibits device access.
 
 | Stage | Status | Acceptance |
 |---|---|---|
 | Integrate exact official stable source | COMPLETE | Merged official `9.3.2` (`682e2695c1e6d52cec35a6ff558f5361957fdaec`) into the existing published branch without rewriting its ancestry; audited every upstream-changed path and preserved the Android and dual-screen behavior. Updated provenance, parity references, and numeric release identity `9.3.2.1`. |
 | Integrated host verification | COMPLETE | Pester source-contract suite 73/73; Gradle `testReleaseUnitTest` 25/25; `assembleRelease` succeeded; generated 9.3.2 `soh.o2r` validated and included; signed APK passed worker Normalize/Verify and independent package/version/ABI/payload/ZIP+ELF alignment checks. Physical-display runtime remains unverified because this sync forbids device access. |
-| Public delivery | NOT STARTED | Commit only after verification, fast-forward the existing public `main`, publish normal release `9.3.2.1` with one APK and SHA-256 sidecar, then authenticated round-trip and ObtainX release discovery. |
+| Public delivery | COMPLETE | Verified source commit `262fc5e8296149affd0d25e53998890b795207fa` is on the existing public `main`; normal release `9.3.2.1` has exactly one APK and its SHA-256 sidecar. Authenticated download, checksum, signing-policy Verify, independent APK verifier, and release API/APK-asset discovery all passed. |
 
 Current source-stage reconciliation: upstream tag and exact commit are
 revalidated; the existing public `main` was at local published tip
@@ -68,9 +68,11 @@ exact Pipeline ticket was stopped after the script emitted a valid prepared
 result and only the reusable MSBuild child remained, with process-tree exit
 verified. The builder now scopes MSBuild no-reuse across CMake configuration
 and explicitly disables node reuse for the target build. The focused
-Windows-builder contract tests pass (12/12). A fresh native-preparation run is
-required to verify normal ticket exit, followed by Gradle tests/build and APK
-checks before this stage can close.
+Windows-builder contract tests passed (12/12); the final full source-contract
+suite passed (73/73). Gradle release unit tests passed (25/25), the signed
+`9.3.2.1` APK passed both signing and independent verification, and the public
+release was downloaded and reverified. Release:
+https://github.com/Darkaxt/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/tag/9.3.2.1.
 
 This is the completion ledger for the Android dual-screen port. A checked item has a concrete implementation and host-side evidence. An unchecked item is either a confirmed gap or still lacks evidence strong enough to claim parity.
 
@@ -86,7 +88,7 @@ Source pins:
 - [x] Official 9.3.2 gameplay, randomizer, renderer, assets, menus, network features, and desktop behavior remain the base rather than the older Android forks' 9.0.2 snapshot.
 - [x] Every non-Android divergence imported from the modern Android reference is classified; `excluded-divergence` paths are byte-equivalent to official 9.3.2.
 - [x] Android-compatible OTRExporter, ZAPDTR, and libultraship commits are pinned and recorded without replacing the official game tree with development/nightly Shipwright code.
-- [ ] The generated `soh.o2r` belongs to the official 9.3.2 source graph and the APK contains no ROM, OTR, save, state, or quest payload.
+- [x] The generated `soh.o2r` belongs to the official 9.3.2 source graph and the APK contains no ROM, OTR, save, state, or quest payload.
 
 Evidence: `verify-overlay.ps1`, `verify-provenance.ps1`, `PROVENANCE.md`, and the stable-ancestor gate in `verify-feature-parity.ps1`.
 
@@ -161,11 +163,11 @@ Evidence: Java lifecycle tests, native routing tests, controller-overlay routing
 - [x] `Android/version.properties` is the single version source.
 - [x] Numeric updater-safe `versionName=9.3.2.1`.
 - [x] Monotonic `versionCode=903002001`, greater than all prior released APK codes.
-- [ ] Numeric release tag `9.3.2.1` matches `versionName` and the APK filename; descriptive wording is confined to the release title.
+- [x] Numeric release tag `9.3.2.1` matches `versionName` and the APK filename; descriptive wording is confined to the release title.
 - [x] Gradle output naming, manifest metadata, APK verifier expectations, and release tag derive from the same manifest.
-- [ ] Rebuild after all host-side parity gaps close and verify the final signed APK against package, version, ABI, alignment, signer, and forbidden-payload gates.
-- [ ] Publish exactly the verified signed `9.3.2.1` artifact and checksum.
-- [ ] Verify the published GitHub release metadata and downloadable APK expose the `9.3.2.1` version identity to updater clients.
+- [x] Rebuild after all host-side parity gaps close and verify the final signed APK against package, version, ABI, alignment, signer, and forbidden-payload gates.
+- [x] Publish exactly the verified signed `9.3.2.1` artifact and checksum.
+- [x] Verify the published GitHub release metadata and downloadable APK expose the `9.3.2.1` version identity to updater clients.
 
 ## Completion rule
 
